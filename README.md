@@ -33,4 +33,4 @@ More topics are on the way: multi-cloud, AI and LLM applications, threat hunting
 
 ## Author
 
-Dawid Herman. Detection engineer and purple teamer, 7+ years in enterprise SOC.
+Dawid Herman. Climber first, detection engineer and purple teamer second. 7+ years in enterprise SOC.
