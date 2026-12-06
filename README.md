@@ -1,29 +1,36 @@
-# 🔍 Sigma Rules Repository | Security Detection
+# purple-team
 
-Hi there! 👋
+Red to blue. I learn an attack, then I write the detection for it.
 
-Welcome to my personal **Sigma Rules Repository**, where I share detection rules crafted primarily for cloud environments (Azure ☁️), but also including detections for Windows 🪟, Linux 🐧, Firewall 🔥, Network 🌐, and other key security areas.
+I work in detection engineering. This repo is where I turn labs, certs and research into detection rules I can test: Sigma (portable), KQL (Microsoft Sentinel) and SPL (Splunk), each mapped to MITRE ATT&CK.
 
-## 🚀 What's Inside?
+## What is inside
 
-* **Cloud Detection Rules (Azure)**: Specializing in identifying privilege escalations, unauthorized access, and malicious activities in cloud infrastructures.
-* **Endpoint Detection (Windows/Linux)**: Rules to detect suspicious processes, malware, persistence mechanisms, and lateral movement.
-* **Network & Firewall**: Focused on detecting suspicious network behaviors, data exfiltration, unusual traffic patterns, and firewall bypasses.
+| Folder | Topic | Rules |
+|---|---|---|
+| [azure-entra](azure-entra/) | Entra ID: device code phishing, app credentials, role grants, PIM, managed identity tokens | 5 Sigma, 6 KQL, 5 SPL |
+| [azure-arm](azure-arm/) | Azure RBAC abuse, backup data access | 3 Sigma, 1 KQL |
+| [windows](windows/) | Windows lateral movement | 1 Sigma |
+| [simulations](simulations/) | Benign attack telemetry for purple team sessions | 1 scenario |
 
-## 🎯 Why Sigma?
+More topics are on the way: multi-cloud, AI and LLM applications, threat hunting in Azure.
 
-Sigma rules help security teams quickly integrate reliable detection logic across multiple SIEM platforms (e.g., QRadar, Splunk, Sentinel). My goal is to contribute to the security community by creating actionable, high-quality detection rules to protect organizations effectively.
+## How each topic looks
 
-## 👥 Who is it for?
+```
+<topic>/
+├── README.md   what the attack is, how it works, what to log
+├── sigma/      portable rules
+├── kql/        Microsoft Sentinel
+└── spl/        Splunk
+```
 
-* **Security Engineers & Analysts** looking for reliable detections.
-* **Managers & Recruiters** seeking insight into practical security skills and knowledge areas.
-* **Anyone passionate about cybersecurity!** 🔐
+## Ground rules
 
-Feel free to explore, use, and contribute! Let's make the cybersecurity world safer together! 🌍
+- No exam content. No flags, answers, scenarios or course materials. Techniques come from public sources and my own lab.
+- Rules are examples to learn from, not production rules. Field names depend on how your logs are collected. Test and tune in your own environment first.
+- Found a bug or a better field name? Open an issue.
 
----
+## Author
 
-⭐ **Enjoyed the content?** Feel free to give a star or reach out directly!
-
-Happy Hunting! 🎯🚀
+Dawid Herman. Detection engineer and purple teamer, 7+ years in enterprise SOC.

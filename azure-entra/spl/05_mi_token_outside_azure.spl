@@ -1,0 +1,5 @@
+| comment "OAuth blob access from public IPs. MITRE T1528, T1550.001, T1530. Add an Azure IP ranges lookup to drop expected sources."
+index=azure sourcetype="mscs:azure:eventhub" body.category="StorageRead" body.properties.authenticationType="OAuth"
+| eval ip=mvindex(split('body.callerIpAddress', ":"), 0)
+| where NOT cidrmatch("10.0.0.0/8", ip) AND NOT cidrmatch("172.16.0.0/12", ip) AND NOT cidrmatch("192.168.0.0/16", ip)
+| stats values(body.operationName) as ops, dc(body.uri) as blobs by body.identity.requester.objectId, ip

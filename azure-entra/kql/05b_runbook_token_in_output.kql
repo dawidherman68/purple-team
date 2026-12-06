@@ -1,0 +1,9 @@
+// Token-like output or token requests in Automation runbook job streams
+// MITRE: T1528
+// Field names (RunbookName_s, StreamType_s) depend on legacy vs resource-specific collection. Verify in your workspace.
+AzureDiagnostics
+| where TimeGenerated > ago(1d)
+| where ResourceProvider == "MICROSOFT.AUTOMATION" and Category == "JobStreams"
+| where ResultDescription matches regex @"eyJ[A-Za-z0-9_-]{20,}\."
+   or ResultDescription has_any ("Get-AzAccessToken", "Invoke-Expression")
+| project TimeGenerated, RunbookName_s, StreamType_s, ResultDescription

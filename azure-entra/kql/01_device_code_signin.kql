@@ -1,0 +1,8 @@
+// Device code flow sign-ins (interactive and non-interactive)
+// MITRE: T1566, T1528
+// Tip: block device code flow with Conditional Access first, then every hit matters.
+union SigninLogs, AADNonInteractiveUserSignInLogs
+| where TimeGenerated > ago(1d)
+| where AuthenticationProtocol == "deviceCode"
+| where ResultType == "0"
+| project TimeGenerated, UserPrincipalName, AppDisplayName, IPAddress, Location, UserAgent

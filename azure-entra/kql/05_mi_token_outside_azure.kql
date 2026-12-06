@@ -1,0 +1,13 @@
+// Managed identity token used against Blob Storage from a public, unexpected IP
+// MITRE: T1528, T1550.001, T1530
+// Managed identities do not live on laptops. Join an Azure IP ranges / egress watchlist to drop expected sources.
+let mi_ids = AADManagedIdentitySignInLogs
+    | where TimeGenerated > ago(14d)
+    | distinct ServicePrincipalId;
+StorageBlobLogs
+| where TimeGenerated > ago(1d)
+| where AuthenticationType == "OAuth"
+| where RequesterObjectId in (mi_ids)
+| extend ClientIp = tostring(split(CallerIpAddress, ":")[0])
+| where not(ipv4_is_private(ClientIp))
+| summarize Ops = make_set(OperationName), Blobs = dcount(Uri), UA = make_set(UserAgentHeader) by AccountName, RequesterObjectId, ClientIp

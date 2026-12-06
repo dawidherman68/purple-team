@@ -1,0 +1,28 @@
+title: Azure Custom Role Created Or Updated With roleAssignments/write
+id: 1f28f6d4-14c7-4f2b-b8de-1e07f08495a1
+status: experimental
+description: |
+  Detects a custom role definition that grants Microsoft.Authorization/roleAssignments/write.
+  Anyone holding such a role can assign roles, including Owner, which makes it a privilege escalation path.
+  The permission list is inside the request body, which must be collected and searchable in your SIEM.
+references:
+  - https://medium.com/@matanb707/own-the-owner-bypassing-role-conditions-6aaf86409d33
+  - https://learn.microsoft.com/en-us/azure/role-based-access-control/custom-roles
+author: Dawid Herman
+date: 2025-07-30
+modified: 2026-12-06
+logsource:
+  product: azure
+  service: activitylogs
+detection:
+  selection:
+    operationName|contains: 'MICROSOFT.AUTHORIZATION/ROLEDEFINITIONS/WRITE'
+    properties.requestbody|contains: 'Microsoft.Authorization/roleAssignments/write'
+  condition: selection
+falsepositives:
+  - Planned creation of delegated admin roles by the platform team
+level: high
+tags:
+  - attack.privilege-escalation
+  - attack.persistence
+  - attack.t1098.003

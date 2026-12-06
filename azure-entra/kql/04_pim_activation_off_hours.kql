@@ -1,0 +1,12 @@
+// PIM activations outside working hours
+// MITRE: T1078.004
+// Check the exact operation names in your tenant first:
+//   AuditLogs | where OperationName has "PIM" | distinct OperationName
+// Adjust the hour window to your time zone and on-call.
+AuditLogs
+| where TimeGenerated > ago(1d)
+| where OperationName has "PIM activation"
+| extend User = tostring(InitiatedBy.user.userPrincipalName), Ip = tostring(InitiatedBy.user.ipAddress)
+| extend Role = tostring(TargetResources[0].displayName), Hour = hourofday(TimeGenerated)
+| where Hour < 6 or Hour > 22
+| project TimeGenerated, OperationName, User, Ip, Role

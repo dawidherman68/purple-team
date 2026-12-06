@@ -1,0 +1,14 @@
+// Azure role assigned by a principal to itself
+// MITRE: T1098.003
+// Sigma cannot compare two fields of the same event, so this one lives in KQL only.
+// Compares the caller's object ID (from the token claims) with the assignee in the request body.
+// Verify the property paths in your workspace: AzureActivity | where OperationNameValue has "ROLEASSIGNMENTS/WRITE" | take 5
+AzureActivity
+| where TimeGenerated > ago(1d)
+| where OperationNameValue =~ "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE"
+| where ActivityStatusValue in~ ("Start", "Started")
+| extend CallerOid = tostring(parse_json(Claims)["http://schemas.microsoft.com/identity/claims/objectidentifier"])
+| extend Body = parse_json(tostring(parse_json(Properties).requestbody))
+| extend AssigneeId = tostring(Body.properties.principalId), RoleDefinitionId = tostring(Body.properties.roleDefinitionId)
+| where isnotempty(CallerOid) and CallerOid == AssigneeId
+| project TimeGenerated, Caller, CallerIpAddress, AssigneeId, RoleDefinitionId, _ResourceId

@@ -1,0 +1,25 @@
+title: Azure Sign-In Using Device Code Flow
+id: bc856bef-139c-4b30-9fb7-1af74f5eb769
+status: experimental
+description: Detects successful sign-ins that use the device code flow. Often abused in device code phishing, where the victim approves a code and the attacker receives the tokens.
+references:
+  - https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-authentication-flows
+author: Dawid Herman
+date: 2026-12-06
+logsource:
+  product: azure
+  service: signinlogs
+detection:
+  selection:
+    AuthenticationProtocol: 'deviceCode'
+    ResultType: 0
+  condition: selection
+falsepositives:
+  - Admins and developers using az CLI or Azure PowerShell device login
+  - Shared devices, meeting room systems, TVs
+level: medium
+tags:
+  - attack.initial-access
+  - attack.t1566
+  - attack.credential-access
+  - attack.t1528

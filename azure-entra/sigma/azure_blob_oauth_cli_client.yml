@@ -1,0 +1,33 @@
+title: Azure Blob Access With OAuth From Command Line Client
+id: c8d252f9-272f-45d2-aac8-09a78b78ace4
+status: experimental
+description: Detects blob listing or reads authenticated with OAuth where the user agent is a generic HTTP client. Managed identity tokens are normally used by Azure SDKs from inside Azure, so a stolen token replayed with curl stands out.
+references:
+  - https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage-reference
+author: Dawid Herman
+date: 2026-12-06
+logsource:
+  # custom: StorageBlobLogs is not part of the SigmaHQ taxonomy
+  product: azure
+  service: storagebloblogs
+detection:
+  selection:
+    AuthenticationType: 'OAuth'
+    OperationName:
+      - 'ListContainers'
+      - 'ListBlobs'
+      - 'GetBlob'
+    UserAgentHeader|contains:
+      - 'curl'
+      - 'python-requests'
+      - 'Wget'
+  condition: selection
+falsepositives:
+  - Admin troubleshooting with curl
+  - Custom scripts that call the Storage REST API directly
+level: medium
+tags:
+  - attack.credential-access
+  - attack.t1528
+  - attack.collection
+  - attack.t1530

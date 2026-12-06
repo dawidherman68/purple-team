@@ -1,0 +1,25 @@
+title: Azure Directory Role Or App Role Assigned
+id: 78aa1586-2b02-4ad2-bdd6-4576f2b99275
+status: experimental
+description: Detects directory role assignments, including roles scoped to an Administrative Unit, and app role grants to service principals. Raise severity when the actor is a service principal or the grant is a high-risk Graph permission.
+references:
+  - https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference
+author: Dawid Herman
+date: 2026-12-06
+logsource:
+  product: azure
+  service: auditlogs
+detection:
+  selection:
+    OperationName:
+      - 'Add member to role'
+      - 'Add scoped member to role'
+      - 'Add app role assignment to service principal'
+  condition: selection
+falsepositives:
+  - Planned admin changes, onboarding, admin consent for apps
+level: high
+tags:
+  - attack.privilege-escalation
+  - attack.persistence
+  - attack.t1098.003

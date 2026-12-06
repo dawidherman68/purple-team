@@ -1,0 +1,3 @@
+| comment "Device code flow sign-ins. MITRE T1566, T1528. Field names depend on your Azure add-on, check with fieldsummary."
+index=azure sourcetype="azure:monitor:aad" category IN ("SignInLogs","NonInteractiveUserSignInLogs") properties.authenticationProtocol="deviceCode" properties.status.errorCode=0
+| table _time, properties.userPrincipalName, properties.appDisplayName, properties.ipAddress
