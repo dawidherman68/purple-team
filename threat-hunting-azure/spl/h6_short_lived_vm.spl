@@ -1,0 +1,7 @@
+| comment "H6: VM created and then deallocated or deleted within 2 hours by the same principal. MITRE T1578.002, T1578.003, T1496.001."
+index=azure category=Administrative operationName IN ("MICROSOFT.COMPUTE/VIRTUALMACHINES/WRITE",
+  "MICROSOFT.COMPUTE/VIRTUALMACHINES/DEALLOCATE/ACTION","MICROSOFT.COMPUTE/VIRTUALMACHINES/DELETE")
+| eval vm=lower(mvindex(split(resourceId,"/"),8))
+| stats values(operationName) as ops min(_time) as first max(_time) as last
+        values(identity.claims.upn) as upn values(identity.authorization.evidence.role) as role by vm
+| where mvcount(ops)>=2 AND (last-first) < 7200

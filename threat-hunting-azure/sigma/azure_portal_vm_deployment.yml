@@ -1,0 +1,26 @@
+title: Azure VM Created Manually Through The Portal
+id: 4838d16f-125b-4d51-a843-468bfa8b4063
+status: experimental
+description: |
+  Detects a VM deployment created through the Azure Portal wizard. The Portal names these deployments CreateVm-<publisher>.<offer>-<sku>-<timestamp>,
+  which proves a human in a browser. In production subscriptions managed by IaC, manual VM creation is rare and worth a look (for example cryptomining).
+references:
+  - https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/activity-log-schema
+author: Dawid Herman
+date: 2026-12-06
+logsource:
+  product: azure
+  service: activitylogs
+detection:
+  selection:
+    operationName|contains: 'MICROSOFT.RESOURCES/DEPLOYMENTS/WRITE'
+    resourceId|contains: '/deployments/CreateVm-'
+  condition: selection
+falsepositives:
+  - Admins creating VMs by hand in dev or test subscriptions. Scope the rule to production subscriptions.
+level: medium
+tags:
+  - attack.defense-evasion
+  - attack.t1578.002
+  - attack.impact
+  - attack.t1496.001

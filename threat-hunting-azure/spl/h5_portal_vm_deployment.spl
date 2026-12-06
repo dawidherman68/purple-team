@@ -1,0 +1,4 @@
+| comment "H5: VM created by hand through the Portal (CreateVm-* deployment). In Event Hub format the UPN is in identity.claims.upn. MITRE T1578.002."
+index=azure operationName="MICROSOFT.RESOURCES/DEPLOYMENTS/WRITE" resourceId="*CREATEVM-*"
+| rex field=resourceId "(?i)deployments/(?<deployment>CreateVm-[^/]+)"
+| table _time identity.claims.upn identity.authorization.evidence.role deployment

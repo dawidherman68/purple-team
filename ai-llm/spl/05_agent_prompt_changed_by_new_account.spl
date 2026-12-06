@@ -1,0 +1,5 @@
+| comment "New account editing an agent system prompt within an hour of registering. Adjust URIs to your agent platform."
+index=agents sourcetype=agent:access (uri="*/register" OR (method=PUT uri="*/agents/*/prompt*"))
+| transaction principal maxspan=1h startswith=(uri="*/register") endswith=(method=PUT)
+| search method=PUT
+| table _time principal uri src_ip

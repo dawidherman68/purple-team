@@ -10,10 +10,11 @@ I work in detection engineering. This repo is where I turn labs, certs and resea
 |---|---|---|
 | [azure-entra](azure-entra/) | Entra ID: device code phishing, app credentials, role grants, PIM, managed identity tokens | 5 Sigma, 6 KQL, 5 SPL |
 | [azure-arm](azure-arm/) | Azure RBAC abuse, backup data access | 3 Sigma, 1 KQL |
+| [multi-cloud](multi-cloud/) | Metadata service credential theft in AWS, Azure and GCP | 3 Sigma, 2 SPL |
+| [ai-llm](ai-llm/) | AI agents, RAG poisoning, MCP tool abuse, SSRF through the model | 1 Sigma, 5 SPL, 1 S1QL |
+| [threat-hunting-azure](threat-hunting-azure/) | Six hypothesis driven hunts: PRT theft, app persistence, mail and file access, rogue VMs | 1 Sigma, 7 SPL, 2 S1QL |
 | [windows](windows/) | Windows lateral movement | 1 Sigma |
 | [simulations](simulations/) | Benign attack telemetry for purple team sessions | 1 scenario |
-
-More topics are on the way: multi-cloud, AI and LLM applications, threat hunting in Azure.
 
 ## How each topic looks
 
@@ -22,7 +23,8 @@ More topics are on the way: multi-cloud, AI and LLM applications, threat hunting
 ├── README.md   what the attack is, how it works, what to log
 ├── sigma/      portable rules
 ├── kql/        Microsoft Sentinel
-└── spl/        Splunk
+├── spl/        Splunk
+└── s1ql/       SentinelOne Deep Visibility (PowerQuery)
 ```
 
 ## Rule grades

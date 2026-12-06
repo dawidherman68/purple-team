@@ -1,0 +1,8 @@
+| comment "Role added to a member via SetIamPolicy. Shows the delta: action, role, member. MITRE T1098.003."
+index=gcp "data.protoPayload.methodName"="SetIamPolicy"
+  "data.protoPayload.serviceData.policyDelta.bindingDeltas{}.action"="ADD"
+| rename "data.protoPayload.authenticationInfo.principalEmail" as actor
+| rename "data.protoPayload.requestMetadata.callerIp" as caller_ip
+| rename "data.protoPayload.serviceData.policyDelta.bindingDeltas{}.role" as added_role
+| rename "data.protoPayload.serviceData.policyDelta.bindingDeltas{}.member" as added_member
+| table _time actor caller_ip added_role added_member

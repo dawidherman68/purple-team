@@ -1,0 +1,5 @@
+| comment "A user creates a document and the model retrieves it into that same user's answer within 15 minutes."
+index=rag sourcetype=rag:events (action=create OR action=retrieve)
+| transaction doc_id principal maxspan=15m startswith=(action=create) endswith=(action=retrieve)
+| where eventcount>=2
+| table _time principal doc_id duration

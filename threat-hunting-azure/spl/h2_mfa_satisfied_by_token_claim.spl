@@ -1,0 +1,7 @@
+| comment "H2: pass-the-PRT. MFA satisfied by a claim in the token. Baseline against each user's last interactive MFA (IP, ASN, device). MITRE T1550.001."
+index=azure sourcetype=azure:monitor:aad category IN (SignInLogs, NonInteractiveUserSignInLogs)
+| spath path=properties.authenticationDetails{}.authenticationStepResultDetail output=mfa_detail
+| eval token_mfa=if(mvfind(mfa_detail,"satisfied by claim in the token")>=0,1,0)
+| stats max(token_mfa) as token_mfa values(properties.ipAddress) as ip values(properties.autonomousSystemNumber) as asn
+        by properties.userPrincipalName
+| where token_mfa=1

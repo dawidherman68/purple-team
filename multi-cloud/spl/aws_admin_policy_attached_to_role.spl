@@ -1,0 +1,5 @@
+| comment "AdministratorAccess attached to an IAM role. MITRE T1098.003."
+index=aws sourcetype=aws:cloudtrail eventName=AttachRolePolicy
+| spath "requestParameters.policyArn" output=policyArn
+| search policyArn="arn:aws:iam::aws:policy/AdministratorAccess"
+| table _time userIdentity.arn sourceIPAddress policyArn

@@ -1,0 +1,4 @@
+| comment "Regular user writing into the corpus the model trusts. Adjust the allowed roles."
+index=mcp sourcetype=mcp:toolcalls tool_name="*knowledge*" tool_name IN ("*add*","*create*","*write*")
+| search NOT role IN ("kb_admin","content_owner")
+| table _time principal role tool_name src_ip

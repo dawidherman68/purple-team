@@ -1,0 +1,4 @@
+| comment "H4: an application (not a user) reading a human mailbox. Needs MailItemsAccessed (Audit Premium). MITRE T1114.002."
+index=o365 sourcetype=o365:management:activity Workload=Exchange Operation=MailItemsAccessed
+| where UserKey=ClientAppId
+| stats count values(ClientIPAddress) as ip by MailboxOwnerUPN ClientAppId

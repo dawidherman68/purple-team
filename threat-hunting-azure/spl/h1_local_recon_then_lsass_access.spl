@@ -1,0 +1,5 @@
+| comment "H1: local group enumeration and LSASS access on the same host within 5 minutes. MITRE T1069.001, T1003.001. Needs 4798/4799 audit policy and Sysmon EID 10."
+index=wineventlog (EventCode IN (4798,4799)) OR (source="*Sysmon*" EventCode=10 TargetImage="*\\lsass.exe")
+| eval stage=if(EventCode IN (4798,4799),"enum","lsass")
+| stats values(stage) as stages min(_time) as first max(_time) as last by host
+| where mvcount(stages)=2 AND (last-first) < 300

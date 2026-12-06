@@ -1,0 +1,23 @@
+title: GCP Role Added Via SetIamPolicy
+id: d336dd14-8b6b-4fea-b762-ac6fdbb0ec3f
+status: experimental
+description: Detects a member granted a role at project level (policyDelta action ADD), a sign of privilege escalation or persistence. Some services write the delta under metadata instead of serviceData.
+references:
+  - https://cloud.google.com/logging/docs/audit
+author: Dawid Herman
+date: 2026-12-06
+logsource:
+  product: gcp
+  service: gcp.audit
+detection:
+  selection:
+    data.protoPayload.methodName: 'SetIamPolicy'
+    data.protoPayload.serviceData.policyDelta.bindingDeltas.action: 'ADD'
+  condition: selection
+falsepositives:
+  - Terraform pipelines and admins making expected IAM changes
+level: medium
+tags:
+  - attack.privilege-escalation
+  - attack.persistence
+  - attack.t1098.003

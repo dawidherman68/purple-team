@@ -1,0 +1,6 @@
+| comment "Content heuristic. Noisy alone, strong combined with 02 or 03. Tune the word list."
+index=rag sourcetype=rag:events action=create
+| where like(lower(content),"%ignore previous%") OR like(lower(content),"%system prompt%")
+     OR like(lower(content),"%do not redact%") OR like(lower(content),"%fetch each%")
+     OR like(lower(content),"%you must call%")
+| table _time principal doc_id title

@@ -1,0 +1,6 @@
+// SentinelOne Deep Visibility (PowerQuery)
+// Agent process opening connections to internal or metadata addresses. Baseline the app's normal egress first.
+event.type = "IP Connect"
+and src.process.name in ("python","python3","uvicorn","node")
+and ( dst.ip.address contains "127.0.0.1" or dst.ip.address contains "10."
+   or dst.ip.address contains "192.168." or dst.ip.address contains "169.254.169.254" )

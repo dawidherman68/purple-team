@@ -1,0 +1,36 @@
+title: LLM Agent Tool Fetching Internal Or Metadata Address
+id: 0d9a20ed-270b-41ba-b3a1-ebb2c1046c25
+status: experimental
+description: Detects an AI agent URL-fetching tool called with a loopback, private or cloud metadata destination. Typical of SSRF through an agent after prompt injection.
+references:
+  - https://genai.owasp.org/llm-top-10/
+author: Dawid Herman
+date: 2026-12-06
+logsource:
+  # custom: MCP server tool call logs, not part of the SigmaHQ taxonomy
+  product: mcp
+  service: toolcalls
+detection:
+  selection_tool:
+    tool_name|contains:
+      - 'fetch'
+      - 'http'
+      - 'url'
+      - 'file_content'
+  selection_dest:
+    url|contains:
+      - '://127.'
+      - '://localhost'
+      - '://10.'
+      - '://192.168.'
+      - '://169.254.169.254'
+      - '://[::1]'
+  condition: all of selection_*
+falsepositives:
+  - Agents that are meant to call internal APIs. Allow-list those exact hosts and paths.
+level: high
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - attack.credential-access
+  - attack.t1552.005

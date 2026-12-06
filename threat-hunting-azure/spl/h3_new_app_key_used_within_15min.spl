@@ -1,0 +1,15 @@
+| comment "H3 (top pick): new key added to an app registration, then the same key used for a service principal sign-in within 15 minutes. MITRE T1098.001, T1078.004."
+| comment "The first where keeps only ADDED keys (delta between oldValue and newValue). The wildcard avoids the en dash trap in the operation name."
+index=azure category=AuditLogs properties.activityDisplayName="*Certificates and secrets management"
+| spath path=properties.targetResources{}.modifiedProperties{}.newValue output=newv
+| spath path=properties.targetResources{}.modifiedProperties{}.oldValue output=oldv
+| rex field=newv max_match=0 "KeyIdentifier=(?<keyId>[0-9a-f\-]{36})"
+| mvexpand keyId
+| where isnull(oldv) OR NOT like(oldv, "%".keyId."%")
+| rename properties.initiatedBy.user.userPrincipalName as initiator
+| join type=inner keyId
+    [ search index=azure category=ServicePrincipalSignInLogs
+      | rename properties.servicePrincipalCredentialKeyId as keyId
+      | stats min(_time) as first_use values(properties.ipAddress) as sp_ip by keyId ]
+| where first_use - _time < 900
+| table _time initiator keyId first_use sp_ip

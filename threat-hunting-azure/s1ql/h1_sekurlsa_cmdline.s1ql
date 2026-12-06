@@ -1,0 +1,4 @@
+// SentinelOne Deep Visibility (PowerQuery)
+// H1: Mimikatz sekurlsa modules on the command line (cloudap = PRT theft). MITRE T1003.001, T1528.
+event.type = "Process Creation"
+and tgt.process.cmdline contains "sekurlsa::"

@@ -1,0 +1,5 @@
+// SentinelOne Deep Visibility (PowerQuery)
+// H1: handle to LSASS from a process outside the allow-list. Extend the list with your own security tools. MITRE T1003.001.
+event.type = "Open Remote Process Handle"
+and tgt.process.name = "lsass.exe"
+and not src.process.name in ("MsMpEng.exe","csrss.exe","wininit.exe","SentinelAgent.exe")
