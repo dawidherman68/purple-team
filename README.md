@@ -25,6 +25,20 @@ More topics are on the way: multi-cloud, AI and LLM applications, threat hunting
 └── spl/        Splunk
 ```
 
+## Rule grades
+
+Detections get graded like boulders. The higher the grade, the more the rule has been through.
+
+| Grade | What it means |
+|---|---|
+| V0 | Idea. Never fired. |
+| V3 | Experimental. Fired in my lab against a simulated attack. |
+| V6 | Tested against real attack telemetry, false positives documented. |
+| V9 | Tuned in a real environment, noise under control. |
+| V13 | Survived a week in production without paging anyone at 3 AM. |
+
+Unless a rule says otherwise, everything here is V3. V13 is the same as 8B on the Font scale: my max on the wall, and the goal for every rule.
+
 ## Ground rules
 
 - No exam content. No flags, answers, scenarios or course materials. Techniques come from public sources and my own lab.
