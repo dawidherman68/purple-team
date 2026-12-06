@@ -1,12 +1,13 @@
-// PIM activations outside working hours
+// PIM activations outside working hours (in your local time zone)
 // MITRE: T1078.004
 // Check the exact operation names in your tenant first:
 //   AuditLogs | where OperationName has "PIM" | distinct OperationName
-// Adjust the hour window to your time zone and on-call.
+// "completed" avoids counting the same activation twice (requested + completed).
+let tz = "Europe/Warsaw";   // set your time zone
 AuditLogs
 | where TimeGenerated > ago(1d)
-| where OperationName has "PIM activation"
+| where OperationName has "PIM activation" and OperationName has "completed"
 | extend User = tostring(InitiatedBy.user.userPrincipalName), Ip = tostring(InitiatedBy.user.ipAddress)
-| extend Role = tostring(TargetResources[0].displayName), Hour = hourofday(TimeGenerated)
-| where Hour < 6 or Hour > 22
-| project TimeGenerated, OperationName, User, Ip, Role
+| extend Role = tostring(TargetResources[0].displayName), LocalHour = hourofday(datetime_utc_to_local(TimeGenerated, tz))
+| where LocalHour < 6 or LocalHour > 22
+| project TimeGenerated, LocalHour, OperationName, User, Ip, Role

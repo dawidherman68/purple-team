@@ -1,6 +1,8 @@
 // SentinelOne Deep Visibility (PowerQuery)
-// Agent process opening connections to internal or metadata addresses. Baseline the app's normal egress first.
+// Agent process opening connections to loopback, private or metadata addresses. Baseline the app's normal egress first
+// (an agent talking to its own database on 10.x is normal, one suddenly reaching new internal ports is not).
+// Prefix match on purpose: a plain "contains 10." would also match public IPs like 52.10.3.4.
+// Check the regex operator name in your console version before deploying.
 event.type = "IP Connect"
 and src.process.name in ("python","python3","uvicorn","node")
-and ( dst.ip.address contains "127.0.0.1" or dst.ip.address contains "10."
-   or dst.ip.address contains "192.168." or dst.ip.address contains "169.254.169.254" )
+and dst.ip.address matches "^(127\\.|10\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.|169\\.254\\.169\\.254)"

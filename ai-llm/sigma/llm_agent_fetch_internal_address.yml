@@ -1,11 +1,15 @@
 title: LLM Agent Tool Fetching Internal Or Metadata Address
 id: 0d9a20ed-270b-41ba-b3a1-ebb2c1046c25
 status: experimental
-description: Detects an AI agent URL-fetching tool called with a loopback, private or cloud metadata destination. Typical of SSRF through an agent after prompt injection.
+description: |
+  Detects an AI agent URL-fetching tool called with a loopback, private or cloud metadata destination. Typical of SSRF through an agent after prompt injection.
+  Known gap: string matching on the URL misses alternate encodings (decimal or hex IPs, IPv4-mapped IPv6) and DNS names that resolve to internal IPs.
+  Best fix: log the resolved destination IP in the tool itself and alert on that.
 references:
   - https://genai.owasp.org/llm-top-10/
 author: Dawid Herman
 date: 2026-12-06
+modified: 2026-12-06
 logsource:
   # custom: MCP server tool call logs, not part of the SigmaHQ taxonomy
   product: mcp
@@ -17,15 +21,19 @@ detection:
       - 'http'
       - 'url'
       - 'file_content'
-  selection_dest:
+  selection_dest_plain:
     url|contains:
+      # with :// and @ so a path like /page127.html does not match, and http://user@127.0.0.1 still does
       - '://127.'
+      - '@127.'
       - '://localhost'
-      - '://10.'
-      - '://192.168.'
-      - '://169.254.169.254'
-      - '://[::1]'
-  condition: all of selection_*
+      - '@localhost'
+      - '169.254.169.254'
+      - 'metadata.google.internal'
+      - '[::1]'
+  selection_dest_private:
+    url|re: '://([^/@]*@)?(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)'
+  condition: selection_tool and 1 of selection_dest_*
 falsepositives:
   - Agents that are meant to call internal APIs. Allow-list those exact hosts and paths.
 level: high

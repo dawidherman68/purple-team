@@ -1,5 +1,9 @@
 // SentinelOne Deep Visibility (PowerQuery)
-// H1: handle to LSASS from a process outside the allow-list. Extend the list with your own security tools. MITRE T1003.001.
+// H1: handle to LSASS from a process outside the allow-list. MITRE T1003.001.
+// The allow-list uses full image paths, not just names: an attacker can simply rename mimikatz to MsMpEng.exe.
+// Extend the list with your own security tools (check their exact paths in your estate).
 event.type = "Open Remote Process Handle"
 and tgt.process.name = "lsass.exe"
-and not src.process.name in ("MsMpEng.exe","csrss.exe","wininit.exe","SentinelAgent.exe")
+and not src.process.image.path in ("C:\\Windows\\System32\\csrss.exe","C:\\Windows\\System32\\wininit.exe","C:\\Windows\\System32\\lsm.exe")
+and not src.process.image.path contains "\\Windows Defender\\"
+and not src.process.image.path contains "\\SentinelOne\\"

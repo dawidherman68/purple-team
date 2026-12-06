@@ -1,7 +1,11 @@
-| comment "H6: VM created and then deallocated or deleted within 2 hours by the same principal. MITRE T1578.002, T1578.003, T1496.001."
+| comment "H6: VM created and then deallocated or deleted within 2 hours. MITRE T1578.002, T1578.003, T1496.001."
+| comment "Requires the creation (WRITE) in the window. Deallocate plus delete alone is a normal decommission and would be a false positive."
+| comment "VIRTUALMACHINES/WRITE also fires on updates, so compare against when the VM first appeared if your search window allows."
 index=azure category=Administrative operationName IN ("MICROSOFT.COMPUTE/VIRTUALMACHINES/WRITE",
   "MICROSOFT.COMPUTE/VIRTUALMACHINES/DEALLOCATE/ACTION","MICROSOFT.COMPUTE/VIRTUALMACHINES/DELETE")
-| eval vm=lower(mvindex(split(resourceId,"/"),8))
-| stats values(operationName) as ops min(_time) as first max(_time) as last
+| eval vm=lower(mvindex(split(resourceId,"/"),8)), op=upper(operationName)
+| eval created=if(op="MICROSOFT.COMPUTE/VIRTUALMACHINES/WRITE",_time,null()), removed=if(op!="MICROSOFT.COMPUTE/VIRTUALMACHINES/WRITE",_time,null())
+| stats min(created) as created max(removed) as removed values(operationName) as ops
         values(identity.claims.upn) as upn values(identity.authorization.evidence.role) as role by vm
-| where mvcount(ops)>=2 AND (last-first) < 7200
+| where isnotnull(created) AND isnotnull(removed) AND removed > created AND (removed - created) < 7200
+| convert ctime(created) ctime(removed)

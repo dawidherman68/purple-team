@@ -1,5 +1,8 @@
 | comment "Golden signal: URL-fetching tool pointed at loopback, private ranges or metadata. Adjust tool names to your MCP server."
+| comment "The rex skips user@ in the URL (http://x@127.0.0.1 is a classic SSRF bypass) and handles IPv6 hosts in brackets."
+| comment "Known gap: decimal / hex IPs and DNS names resolving to internal IPs. Best fix: log the resolved IP in the tool."
 index=mcp sourcetype=mcp:toolcalls tool_name IN ("fetch_url","get_file_content","http_get")
-| rex field=url "://(?<fetch_host>[^/:]+)"
-| where match(fetch_host, "^(127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|169\.254\.|localhost|::1)")
-| table _time principal role tool_name url src_ip
+| rex field=url "://(?:[^@/]*@)?(?<fetch_host>\[[^\]]+\]|[^/:]+)"
+| eval fetch_host=lower(fetch_host)
+| where match(fetch_host, "^(127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|169\.254\.|0\.0\.0\.0$|localhost$|metadata\.google\.internal$|\[::1\]$|\[::ffff:)")
+| table _time principal role tool_name url fetch_host src_ip

@@ -1,5 +1,9 @@
-| comment "H1: local group enumeration and LSASS access on the same host within 5 minutes. MITRE T1069.001, T1003.001. Needs 4798/4799 audit policy and Sysmon EID 10."
-index=wineventlog (EventCode IN (4798,4799)) OR (source="*Sysmon*" EventCode=10 TargetImage="*\\lsass.exe")
+| comment "H1: local group enumeration and LSASS access on the same host within 5 minutes of each other. MITRE T1069.001, T1003.001."
+| comment "Uses a sliding 5 minute window per host. A first/last over the whole search range would miss the pair as soon as the host has any other LSASS access later in the day."
+| comment "GrantedAccess limits Sysmon EID 10 to masks typical for credential dumping. Needs 4798/4799 audit policy and Sysmon EID 10."
+index=wineventlog ((EventCode IN (4798,4799)) OR (source="*Sysmon*" EventCode=10 TargetImage="*\\lsass.exe" GrantedAccess IN ("0x1010","0x1410","0x1438","0x143a","0x1fffff")))
 | eval stage=if(EventCode IN (4798,4799),"enum","lsass")
-| stats values(stage) as stages min(_time) as first max(_time) as last by host
-| where mvcount(stages)=2 AND (last-first) < 300
+| sort 0 _time
+| streamstats time_window=5m dc(stage) as stages_in_5m values(stage) as stages by host
+| where stages_in_5m=2
+| table _time host stages EventCode
