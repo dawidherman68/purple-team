@@ -1,5 +1,8 @@
 title: Azure Sign-In Using Device Code Flow
 id: bc856bef-139c-4b30-9fb7-1af74f5eb769
+related:
+  - id: 248649b7-d64f-46f0-9fb2-a52774166fb5   # SigmaHQ: Application Using Device Code Authentication Flow
+    type: similar
 status: experimental
 description: Detects successful sign-ins that use the device code flow. Often abused in device code phishing, where the victim approves a code and the attacker receives the tokens.
 references:

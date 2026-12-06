@@ -1,18 +1,22 @@
-title: AWS Administrator Policy Attached To Role
+title: AWS AdministratorAccess Policy Attached To Role, User Or Group
 id: dbc49041-ac3d-40a5-8bba-62a470f62270
 status: experimental
-description: Detects AdministratorAccess attached to an IAM role, a common privilege escalation step after stolen instance credentials.
+description: Detects the AdministratorAccess managed policy attached to an IAM role, user or group. A common privilege escalation step after stolen credentials. Inline admin policies (PutRolePolicy, PutUserPolicy) are not covered here.
 references:
   - https://docs.aws.amazon.com/IAM/latest/APIReference/API_AttachRolePolicy.html
 author: Dawid Herman
 date: 2026-12-06
+modified: 2026-12-06
 logsource:
   product: aws
   service: cloudtrail
 detection:
   selection:
     eventSource: iam.amazonaws.com
-    eventName: AttachRolePolicy
+    eventName:
+      - AttachRolePolicy
+      - AttachUserPolicy
+      - AttachGroupPolicy
     requestParameters.policyArn: 'arn:aws:iam::aws:policy/AdministratorAccess'
   condition: selection
 falsepositives:

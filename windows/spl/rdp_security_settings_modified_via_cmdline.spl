@@ -1,8 +1,9 @@
 | comment "reg.exe or PowerShell changing RDP settings (enable RDP, disable NLA, lower security layer). Sysmon EID 1 or Security 4688 with command line. MITRE T1021.001, T1112."
-| comment "Setting fDenyTSConnections to 1 (disabling RDP) is hardening and matches too. Check the value in the command line when triaging."
+| comment "Setting SecurityLayer to 2 (TLS) is hardening and is filtered out. Setting fDenyTSConnections to 1 (disabling RDP) still matches, check the value when triaging."
 index=wineventlog ((source="*Sysmon*" EventCode=1) OR EventCode=4688)
 | eval proc=lower(coalesce(Image, NewProcessName)), cmd=coalesce(CommandLine, Process_Command_Line)
 | where match(proc, "\\\\(reg|powershell|pwsh)\.exe$")
-| where like(cmd, "%Terminal Server%")
-  AND (like(cmd, "%fDenyTSConnections%") OR like(cmd, "%UserAuthentication%") OR like(cmd, "%SecurityLayer%") OR like(cmd, "%RDP-Tcp%"))
+| where match(cmd, "(?i)\\\\Control\\\\Terminal Server")
+  AND match(cmd, "(?i)(AllowTSConnections|fDenyTSConnections|fEnableWinStation|fSingleSessionPerUser|MaxInstanceCount|UserAuthentication|SecurityLayer|TSEnabled|TSUserEnabled|WinStations\\\\RDP-Tcp)")
+  AND NOT match(cmd, "(?i)SecurityLayer.*(/d 0?x?2\\b|-Value 2\\b)")
 | table _time host user proc cmd

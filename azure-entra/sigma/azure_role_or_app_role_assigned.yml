@@ -1,21 +1,35 @@
 title: Azure Directory Role Or App Role Assigned
 id: 78aa1586-2b02-4ad2-bdd6-4576f2b99275
+related:
+  - id: b04934b2-0a68-4845-8a19-bdfed3a68a7a   # SigmaHQ: App Assigned To Azure RBAC/Microsoft Entra Role
+    type: similar
+  - id: 5aecf3d5-f8a0-48e7-99be-3a759df7358f   # SigmaHQ: App Granted Privileged Delegated Or App Permissions
+    type: similar
 status: experimental
-description: Detects directory role assignments, including roles scoped to an Administrative Unit, and app role grants to service principals. Raise severity when the actor is a service principal or the grant is a high-risk Graph permission.
+description: Detects directory role assignments (active, eligible and AU scoped) and app role grants to service principals. An eligible assignment is quiet persistence, the attacker activates it later. Raise severity when the actor is a service principal or the grant is a high-risk Graph permission.
 references:
   - https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/permissions-reference
 author: Dawid Herman
 date: 2026-12-06
+modified: 2026-12-06
 logsource:
   product: azure
   service: auditlogs
 detection:
-  selection:
-    OperationName:
+  # Two field names because backends differ: SigmaHQ uses properties.message, Sentinel uses OperationName
+  selection_message:
+    properties.message:
       - 'Add member to role'
+      - 'Add eligible member to role'
       - 'Add scoped member to role'
       - 'Add app role assignment to service principal'
-  condition: selection
+  selection_operation:
+    OperationName:
+      - 'Add member to role'
+      - 'Add eligible member to role'
+      - 'Add scoped member to role'
+      - 'Add app role assignment to service principal'
+  condition: 1 of selection_*
 falsepositives:
   - Planned admin changes, onboarding, admin consent for apps
 level: high

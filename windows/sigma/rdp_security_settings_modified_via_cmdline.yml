@@ -1,9 +1,14 @@
-title: RDP Settings Modified Via Command Line
+title: RDP Settings Modified Via Reg.exe Or PowerShell
 id: c3126d2a-8d5e-4b23-91a2-37d1b2f06234
+related:
+  - id: 0d5675be-bc88-4172-86d3-1e96a4476536   # SigmaHQ: Potential Tampering With RDP Related Registry Keys Via Reg.EXE
+    type: similar
 status: experimental
 description: |
-  Detects reg.exe or PowerShell changing RDP related registry values (enable RDP, disable NLA, lower the security layer).
-  Seen before lateral movement over RDP, locally or against a remote host.
+  Detects reg.exe or PowerShell changing RDP related registry values under Terminal Server (enable RDP, disable NLA,
+  lower the security layer, allow multiple sessions). Seen before lateral movement over RDP, locally or against a remote host.
+  The value list follows SigmaHQ 0d5675be. Unlike that rule, this one also covers PowerShell (Set-ItemProperty, New-ItemProperty).
+  Setting SecurityLayer to 2 (TLS) is hardening and is filtered out.
 references:
   - https://attack.mitre.org/techniques/T1021/001/
   - https://attack.mitre.org/techniques/T1112/
@@ -24,16 +29,30 @@ detection:
         - 'PowerShell.EXE'
         - 'pwsh.dll'
   selection_path:
-    CommandLine|contains: 'Terminal Server'
+    CommandLine|contains: '\Control\Terminal Server'
   selection_value:
     CommandLine|contains:
+      - 'AllowTSConnections'
       - 'fDenyTSConnections'
+      - 'fEnableWinStation'
+      - 'fSingleSessionPerUser'
+      - 'MaxInstanceCount'
       - 'UserAuthentication'
       - 'SecurityLayer'
-      - 'RDP-Tcp'
-  condition: all of selection_*
+      - 'TSEnabled'
+      - 'TSUserEnabled'
+      - 'WinStations\RDP-Tcp'
+  filter_tls_hardening:
+    CommandLine|contains|all:
+      - 'SecurityLayer'
+    CommandLine|contains:
+      - '/d 2'
+      - '/d 0x2'
+      - '-Value 2'
+  condition: all of selection_* and not filter_tls_hardening
 falsepositives:
   - Administrators enabling RDP during setup or troubleshooting
+  - Hardening scripts (for example setting fDenyTSConnections to 1), check the value when triaging
   - Configuration management scripts
 level: high
 tags:

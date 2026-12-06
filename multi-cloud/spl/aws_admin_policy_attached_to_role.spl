@@ -1,5 +1,5 @@
-| comment "AdministratorAccess attached to an IAM role. MITRE T1098.003."
-index=aws sourcetype=aws:cloudtrail eventName=AttachRolePolicy
+| comment "AdministratorAccess attached to an IAM role, user or group. MITRE T1098.003. Inline admin policies (PutRolePolicy, PutUserPolicy) are not covered."
+index=aws sourcetype=aws:cloudtrail eventName IN (AttachRolePolicy, AttachUserPolicy, AttachGroupPolicy)
 | spath "requestParameters.policyArn" output=policyArn
 | search policyArn="arn:aws:iam::aws:policy/AdministratorAccess"
-| table _time userIdentity.arn sourceIPAddress policyArn
+| table _time eventName userIdentity.arn sourceIPAddress requestParameters.roleName requestParameters.userName requestParameters.groupName policyArn

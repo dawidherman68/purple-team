@@ -6,14 +6,19 @@ references:
   - https://cloud.google.com/logging/docs/audit
 author: Dawid Herman
 date: 2026-12-06
+modified: 2026-12-06
 logsource:
   product: gcp
   service: gcp.audit
 detection:
-  selection:
-    data.protoPayload.methodName: 'SetIamPolicy'
+  # SigmaHQ uses both gcp.audit.method_name and data.protoPayload.* depending on the rule, so both are here
+  selection_method_raw:
+    data.protoPayload.methodName|endswith: 'SetIamPolicy'
+  selection_method_mapped:
+    gcp.audit.method_name|endswith: 'SetIamPolicy'
+  selection_add:
     data.protoPayload.serviceData.policyDelta.bindingDeltas.action: 'ADD'
-  condition: selection
+  condition: 1 of selection_method_* and selection_add
 falsepositives:
   - Terraform pipelines and admins making expected IAM changes
 level: medium

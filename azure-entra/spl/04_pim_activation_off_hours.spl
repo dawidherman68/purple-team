@@ -1,5 +1,5 @@
 | comment "PIM activations outside working hours. MITRE T1078.004. Adjust hours to your time zone."
-index=azure sourcetype="azure:monitor:aad" category="AuditLogs" operationName="*PIM activation*"
+index=azure sourcetype="azure:monitor:aad" category="AuditLogs" operationName="*PIM activation*" operationName="*completed*"
 | eval hour=tonumber(strftime(_time, "%H"))
 | where hour<6 OR hour>22
 | table _time, operationName, properties.initiatedBy.user.userPrincipalName, properties.targetResources{}.displayName

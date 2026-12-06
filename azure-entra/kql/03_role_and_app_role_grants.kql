@@ -1,9 +1,10 @@
-// Directory role assignments (incl. Administrative Unit scope) and app role grants
+// Directory role assignments (active, eligible, Administrative Unit scope) and app role grants
+// An eligible assignment is quiet persistence: the attacker activates it later through PIM.
 // MITRE: T1098.003
 let risky = dynamic(["RoleManagement.ReadWrite.Directory", "AppRoleAssignment.ReadWrite.All", "Application.ReadWrite.All"]);
 AuditLogs
 | where TimeGenerated > ago(1d)
-| where OperationName in ("Add member to role", "Add scoped member to role", "Add app role assignment to service principal")
+| where OperationName in ("Add member to role", "Add eligible member to role", "Add scoped member to role", "Add app role assignment to service principal")
 | extend Actor = coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName))
 | extend ActorIsApp = isnotempty(tostring(InitiatedBy.app.displayName))
 | extend Props = tostring(TargetResources[0].modifiedProperties)

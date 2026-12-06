@@ -6,13 +6,21 @@ references:
   - https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-use-audit-log
 author: Dawid Herman
 date: 2026-12-06
+modified: 2026-12-06
 logsource:
   product: azure
   service: auditlogs
 detection:
-  selection:
-    OperationName|contains: 'PIM activation'
-  condition: selection
+  # "completed" counts each activation once (there is also a "requested" event)
+  selection_message:
+    properties.message|contains|all:
+      - 'PIM activation'
+      - 'completed'
+  selection_operation:
+    OperationName|contains|all:
+      - 'PIM activation'
+      - 'completed'
+  condition: 1 of selection_*
 falsepositives:
   - Normal admin activations. This rule needs baselining.
 level: low
