@@ -1,0 +1,17 @@
+// Managed identity token replayed against Microsoft Graph from a NEW caller IP or user agent (per-identity baseline)
+// MITRE: T1528, T1550.001
+// Same idea as 05, but for Graph. Needs MicrosoftGraphActivityLogs enabled in Entra ID diagnostic settings.
+let lookback = 14d;
+let mi_ids = AADManagedIdentitySignInLogs
+    | where TimeGenerated > ago(lookback)
+    | distinct ServicePrincipalId;
+let baseline = MicrosoftGraphActivityLogs
+    | where TimeGenerated between (ago(lookback) .. ago(1d))
+    | where ServicePrincipalId in (mi_ids)
+    | distinct ServicePrincipalId, IPAddress, UserAgent;
+MicrosoftGraphActivityLogs
+| where TimeGenerated > ago(1d)
+| where ServicePrincipalId in (mi_ids)
+| join kind=leftanti baseline on ServicePrincipalId, IPAddress, UserAgent
+| summarize Requests = count(), Uris = make_set(RequestUri, 20), FirstSeen = min(TimeGenerated)
+    by ServicePrincipalId, AppId, IPAddress, UserAgent

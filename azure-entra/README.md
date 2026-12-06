@@ -12,13 +12,15 @@ Article: [link]
 
 Bonus: [kql/05b_runbook_token_in_output.kql](kql/05b_runbook_token_in_output.kql) finds token-like output in Automation runbook job streams.
 
+Also: [kql/05c_mi_token_replay_graph.kql](kql/05c_mi_token_replay_graph.kql) applies the same per-identity baseline to Microsoft Graph (`MicrosoftGraphActivityLogs`).
+
 ## The attacks in one line each
 
 1. **Device code phishing.** The device code flow gives tokens to whoever started it, not to whoever approved it. The victim passes MFA for the attacker.
 2. **Secret added to an owned app.** App owners can add credentials. If the app has strong Graph permissions, owning it is a privilege escalation path.
 3. **Role and app role grants.** Some Graph app permissions (`RoleManagement.ReadWrite.Directory`, `AppRoleAssignment.ReadWrite.All`) are as strong as Global Admin. Roles scoped to an Administrative Unit still allow password resets.
 4. **PIM activation.** PIM removes standing access, but a stolen eligible account can activate the role too.
-5. **Managed identity token outside Azure.** Code running as a managed identity (for example a runbook) can print its token. The token works from anywhere until it expires.
+5. **Managed identity token replayed.** Code running as a managed identity (for example a runbook) can print its token. The token works from anywhere until it expires. Managed identities are predictable, so the rule baselines each identity's caller IP and user agent and alerts on a new combination. That catches replay from a home IP and from an attacker's own Azure VM, which an "outside Azure IP ranges" check would miss.
 
 ## Logging you need (mostly off by default)
 

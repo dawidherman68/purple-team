@@ -1,5 +1,7 @@
-| comment "OAuth blob access from public IPs. MITRE T1528, T1550.001, T1530. Add an Azure IP ranges lookup to drop expected sources."
-index=azure sourcetype="mscs:azure:eventhub" body.category="StorageRead" body.properties.authenticationType="OAuth"
-| eval ip=mvindex(split('body.callerIpAddress', ":"), 0)
-| where NOT cidrmatch("10.0.0.0/8", ip) AND NOT cidrmatch("172.16.0.0/12", ip) AND NOT cidrmatch("192.168.0.0/16", ip)
-| stats values(body.operationName) as ops, dc(body.uri) as blobs by body.identity.requester.objectId, ip
+| comment "Managed identity (OAuth) blob access from a caller IP + user agent first seen in the last day, against a 14 day baseline. MITRE T1528, T1550.001, T1530."
+| comment "Restrict to managed identity object IDs with a lookup (for example from managed identity sign-in logs) to cut noise from users and apps."
+index=azure sourcetype="mscs:azure:eventhub" body.category="StorageRead" body.properties.authenticationType="OAuth" earliest=-14d
+| eval ip=mvindex(split('body.callerIpAddress', ":"), 0), requester='body.identity.requester.objectId', ua='body.properties.userAgentHeader'
+| stats min(_time) as first_seen values(body.operationName) as ops dc(body.uri) as blobs by requester ip ua
+| where first_seen > relative_time(now(), "-1d")
+| convert ctime(first_seen)
