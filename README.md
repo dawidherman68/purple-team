@@ -1,4 +1,4 @@
-# purple-team
+# Purple-team
 
 Red to blue. I learn an attack, then I write the detection for it.
 
