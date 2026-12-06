@@ -1,0 +1,6 @@
+| comment "Human user requesting SAS URIs for VM restore points (backup data), not the Azure Backup service. MITRE T1530."
+index=azure sourcetype="azure:monitor:activity" operationName="MICROSOFT.COMPUTE/RESTOREPOINTCOLLECTIONS/RESTOREPOINTS/RETRIEVESASURIS/ACTION"
+| spath path=identity.claims.idtyp output=idtyp
+| where idtyp="user" OR like(_raw, "%\"idtyp\":\"user\"%")
+| search NOT "Azure Backup Service Role"
+| table _time caller callerIpAddress resourceId correlationId

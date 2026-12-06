@@ -1,0 +1,4 @@
+| comment "Custom role created or updated with Microsoft.Authorization/roleAssignments/write. MITRE T1098.003. Needs properties.requestbody collected."
+index=azure sourcetype="azure:monitor:activity" operationName="MICROSOFT.AUTHORIZATION/ROLEDEFINITIONS/WRITE"
+| search "Microsoft.Authorization/roleAssignments/write"
+| table _time caller callerIpAddress resourceId properties.requestbody

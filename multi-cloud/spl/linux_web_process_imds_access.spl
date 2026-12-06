@@ -1,0 +1,5 @@
+| comment "Web server process spawning a command that reaches 169.254.169.254. Linux process creation (Sysmon for Linux EID 1, auditd execve or EDR). Field names depend on your source. MITRE T1552.005."
+index=linux (process_creation OR EventCode=1 OR type=EXECVE) "169.254.169.254"
+| eval parent=lower(coalesce(ParentImage, parent_process, ppath)), cmd=coalesce(CommandLine, cmdline, process)
+| where match(parent, "/(apache2|nginx|php|php-fpm)$")
+| table _time host user parent cmd

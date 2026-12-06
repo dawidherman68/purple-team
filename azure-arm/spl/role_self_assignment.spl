@@ -1,0 +1,8 @@
+| comment "Principal assigning a role to itself: caller object ID equals assignee principalId. MITRE T1098.003. Verify paths with | fieldsummary."
+index=azure sourcetype="azure:monitor:activity" operationName="MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE"
+| spath path="identity.claims.http://schemas.microsoft.com/identity/claims/objectidentifier" output=caller_oid
+| spath path=properties.requestbody output=body
+| spath input=body path=properties.principalId output=assignee_id
+| spath input=body path=properties.roleDefinitionId output=role_definition_id
+| where isnotnull(caller_oid) AND caller_oid=assignee_id
+| table _time caller callerIpAddress assignee_id role_definition_id resourceId
